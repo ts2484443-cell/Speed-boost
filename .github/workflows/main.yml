@@ -1,0 +1,38 @@
+name: Build LuckyClone Premium v129
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract latest ZIP
+        run: |
+          rm -rf LuckyClone-Premium-v129 LuckyClone-Ultra-v128 LuckyClone-Ultimate-v127
+          Z=$(ls -t *.zip 2>/dev/null | head -n1 || true)
+          if [ -n "$Z" ] && [ -f "$Z" ]; then unzip -o -q "$Z"; fi
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build APK
+        run: |
+          D=$(find . -maxdepth 3 -name "settings.gradle" | head -n1 | xargs dirname)
+          cd "$D"
+          echo "android.useAndroidX=true" >> gradle.properties
+          gradle assembleDebug --no-daemon --stacktrace
+      - name: Collect APK
+        run: |
+          mkdir -p out_apk
+          APK=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n1)
+          cp "$APK" out_apk/LuckyClone-v129-Premium.apk
+          ls -lh out_apk/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LuckyClone-v129-Premium-APK
+          path: out_apk/*.apk
