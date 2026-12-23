@@ -1,4 +1,4 @@
-name: Build LuckyClone AllPatches v131
+name: Build LuckyClone Working v132
 on:
   push:
     branches: [ main ]
@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract latest ZIP
         run: |
-          rm -rf LuckyClone-Ultimate-v130 LuckyClone-Premium-v129 LuckyClone-Ultra-v128
+          rm -rf LuckyClone-AllPatches-v131 LuckyClone-Ultimate-v130 LuckyClone-Premium-v129
           Z=$(ls -t *.zip 2>/dev/null | head -n1 || true)
           if [ -n "$Z" ] && [ -f "$Z" ]; then unzip -o -q "$Z"; fi
       - uses: actions/setup-java@v4
@@ -30,9 +30,9 @@ jobs:
         run: |
           mkdir -p out_apk
           APK=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n1)
-          cp "$APK" out_apk/LuckyClone-v131-AllPatches.apk
+          cp "$APK" out_apk/LuckyClone-v132-Working.apk
           ls -lh out_apk/
       - uses: actions/upload-artifact@v4
         with:
-          name: LuckyClone-v131-AllPatches-APK
+          name: LuckyClone-v132-Working-APK
           path: out_apk/*.apk
